@@ -11,7 +11,9 @@
     <!-- Performance optimizations -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="format-detection" content="telephone=no">
-    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkVMTUFSIFBXQSAtIMWabGVkemVuaWUgUHJvZHVrdMOzdyIsCiAgInNob3J0X25hbWUiOiAiRUxNQVIgUFdBIiwKICAiZGVzY3JpcHRpb24iOiAiU3lzdGVtIMWbbGVkemVuaWEgcHJvZHVrdMOzdyByeWJueWNoIEVMTUFSIiwKICAic3RhcnRfdXJsIjogIi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwNDYyNzYiLAogICJ0aGVtZV9jb2xvciI6ICIjMDQ2Mjc2IiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCM2FXUjBhRDBpTkRnaUlHaGxhV2RvZEQwaU5EZ2lJSFpwWlhkQ2IzZzlJakFnTUNBME9DQTBPQ0lnWm1sc2JEMGlJekEwTmpJM05pSStQSEpsWTNRZ2VEMGlPU0lnZVQwaU9TSWdkMmxrZEdnOUlqTXdJaUJvWldsbmFIUTlJak13SWlCbWFXeHNQU0lqWm1abUlpOCtQQzl6ZG1jKyIsCiAgICAgICJzaXplcyI6ICI0OHg0OCIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiCiAgICB9LAogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1USTRJaUJvWldsbmFIUTlJakV5T0NJZ2RtbGxkMEp2ZUQwaU1DQXdJREV5T0NBeU9DSWdabWxzYkQwaUl6QTBOakUzTmlJK1BISmxZM1FnZUQwaU9TSWdlVDBpT1NJZ2QybGtkR2c5SXPRZ2FXbG9aR2QwUFNJNU5DSWdabWxzYkQwaUkzWm1aaUl2UGp3dmMzWm5QZz09IiwKICAgICAgInNpemVzIjogIjEyOHgxMjgiLAogICAgICAidHlwZSI6ICJpbWFnZS9zdmcreG1sIgogICAgfQogIF0KfQ==">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png">
     <style>
     :root {
         /* Modern Color Palette */
@@ -2050,6 +2052,63 @@
         .modal-content {
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
+        }
+    }
+
+    /* PWA Install Button */
+    .install-pwa-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        border-radius: var(--radius-full);
+        font-size: var(--text-base);
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(10, 116, 144, 0.3);
+        transition: var(--transition);
+        animation: slideInRight 0.3s ease-out;
+    }
+
+    .install-pwa-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(10, 116, 144, 0.4);
+    }
+
+    .install-pwa-btn:active {
+        transform: translateY(0);
+    }
+
+    .install-pwa-btn svg {
+        flex-shrink: 0;
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .install-pwa-btn {
+            bottom: 80px;
+            right: 16px;
+            left: 16px;
+            justify-content: center;
+            font-size: var(--text-sm);
+            padding: 10px 16px;
         }
     }
 
@@ -4961,47 +5020,86 @@ async initializeScanner() {
             async registerServiceWorker() {
                 if ('serviceWorker' in navigator) {
                     try {
-                        const registration = await navigator.serviceWorker.register(this.createServiceWorker());
+                        const registration = await navigator.serviceWorker.register('/service-worker.js');
                         console.log('Service Worker zarejestrowany:', registration);
+
+                        // Obsługa aktualizacji service worker
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // Nowa wersja dostępna
+                                    console.log('Nowa wersja aplikacji dostępna!');
+                                    if (confirm('Dostępna jest nowa wersja aplikacji. Załadować ponownie?')) {
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
                     } catch (error) {
                         console.log('Rejestracja Service Worker nieudana:', error);
                     }
                 }
+
+                // Obsługa install prompt dla PWA
+                this.setupInstallPrompt();
             }
 
-            createServiceWorker() {
-                const swCode = `
-                    const CACHE_NAME = 'elmar-pwa-v2';
-                    const urlsToCache = [
-                        '/',
-                        '/index.html'
-                    ];
+            setupInstallPrompt() {
+                let deferredPrompt;
 
-                    self.addEventListener('install', (event) => {
-                        event.waitUntil(
-                            caches.open(CACHE_NAME)
-                                .then((cache) => {
-                                    console.log('Cache otwarty');
-                                    return cache.addAll(urlsToCache);
-                                })
-                        );
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    // Zapobiegnij automatycznemu wyświetleniu promptu
+                    e.preventDefault();
+                    deferredPrompt = e;
+
+                    // Pokaż własny przycisk instalacji
+                    this.showInstallButton(deferredPrompt);
+                });
+
+                window.addEventListener('appinstalled', () => {
+                    console.log('PWA została zainstalowana');
+                    deferredPrompt = null;
+                    this.hideInstallButton();
+                });
+            }
+
+            showInstallButton(deferredPrompt) {
+                // Sprawdź czy przycisk już istnieje
+                let installBtn = document.getElementById('installPWABtn');
+                if (!installBtn) {
+                    // Utwórz przycisk instalacji
+                    installBtn = document.createElement('button');
+                    installBtn.id = 'installPWABtn';
+                    installBtn.className = 'install-pwa-btn';
+                    installBtn.innerHTML = `
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Zainstaluj aplikację
+                    `;
+                    document.body.appendChild(installBtn);
+
+                    installBtn.addEventListener('click', async () => {
+                        if (deferredPrompt) {
+                            deferredPrompt.prompt();
+                            const { outcome } = await deferredPrompt.userChoice;
+                            console.log(`Wybór użytkownika: ${outcome}`);
+                            deferredPrompt = null;
+                            this.hideInstallButton();
+                        }
                     });
+                }
+                installBtn.style.display = 'flex';
+            }
 
-                    self.addEventListener('fetch', (event) => {
-                        event.respondWith(
-                            caches.match(event.request)
-                                .then((response) => {
-                                    if (response) {
-                                        return response;
-                                    }
-                                    return fetch(event.request);
-                                })
-                        );
-                    });
-                `;
-
-                const blob = new Blob([swCode], { type: 'application/javascript' });
-                return URL.createObjectURL(blob);
+            hideInstallButton() {
+                const installBtn = document.getElementById('installPWABtn');
+                if (installBtn) {
+                    installBtn.style.display = 'none';
+                }
             }
 
             // Utility Functions
