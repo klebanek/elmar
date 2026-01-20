@@ -1,14 +1,15 @@
 // ELMAR PWA Service Worker
-// Version: 3.0.0
+// Version: 4.0.0
 // Last updated: 2025-01-20
 
-const CACHE_NAME = 'elmar-pwa-v3';
-const RUNTIME_CACHE = 'elmar-runtime-v3';
+const CACHE_NAME = 'elmar-pwa-v4';
+const RUNTIME_CACHE = 'elmar-runtime-v4';
 
 // Zasoby do cache'owania podczas instalacji
 const PRECACHE_URLS = [
     '/',
     '/index.html',
+    '/offline.html',
     '/manifest.json',
     '/logo.png',
     '/icons/icon-72.png',
@@ -32,7 +33,7 @@ const CDN_URLS = [
 
 // Instalacja Service Worker
 self.addEventListener('install', (event) => {
-    console.log('[SW] Installing Service Worker v3...');
+    console.log('[SW] Installing Service Worker v4...');
 
     event.waitUntil(
         caches.open(CACHE_NAME)
@@ -54,7 +55,7 @@ self.addEventListener('install', (event) => {
 
 // Aktywacja - czyszczenie starych cache'y
 self.addEventListener('activate', (event) => {
-    console.log('[SW] Activating Service Worker v3...');
+    console.log('[SW] Activating Service Worker v4...');
 
     event.waitUntil(
         caches.keys().then((cacheNames) => {
